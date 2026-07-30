@@ -15,6 +15,18 @@ en anglais en :
 Testé et validé sur ~11h de vidéos de formation (playlist CISSP). Tourne
 entièrement sur CPU, sans carte graphique.
 
+## Aperçu
+
+<p align="center">
+  <img src="assets/demo-bars-active.png" width="480" alt="Les barres réagissant à la voix, extrait d'une vidéo générée"><br>
+  <sub>Extrait d'une vidéo générée — les barres réagissent en direct au volume de la voix.</sub>
+</p>
+
+<p align="center">
+  <img src="assets/demo-thumbnail.png" width="480" alt="Exemple de vignette générée"><br>
+  <sub>Vignette générée automatiquement à partir du nom de fichier (<code>thumbnail.py</code>).</sub>
+</p>
+
 ## Vue d'ensemble de la stack
 
 | Étape | Outils | Où ça tourne |
