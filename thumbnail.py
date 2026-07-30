@@ -17,7 +17,6 @@ Pour plusieurs fichiers, lancer plusieurs commandes (au besoin en parallèle).
 
 import argparse
 import re
-import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -92,10 +91,6 @@ def main():
     args = parser.parse_args()
 
     src = Path(args.source)
-    # if not src.exists():
-    #     print(f"Fichier introuvable : {src}")
-    #     sys.exit(1)
-
     title, subtitle = parse_title(src)
     out = src.with_name(SUFFIX_RE.sub("", src.name) + ".thumbnail.png")
     render_thumbnail(title, subtitle, out)
