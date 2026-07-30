@@ -1,4 +1,4 @@
-# video-dub — doublage automatique EN → FR + vidéo YouTube (local, CPU)
+# video-dub-en-to-fr-yt — doublage automatique EN → FR + vidéo YouTube (local, CPU)
 
 Pipeline 100% local (pas de cloud, pas de GPU) qui transforme une vidéo `.mp4`
 en anglais en :
@@ -49,7 +49,7 @@ ensuite — voir l'étape 3).
 
 ### 1. Doublage EN → FR
 
-Depuis le dossier `video-dub/` :
+Depuis le dossier `video-dub-en-to-fr-yt/` :
 
 ```bash
 docker compose build   # une seule fois — télécharge et "cuit" les modèles dans l'image
@@ -154,7 +154,7 @@ traites des vidéos hors playlist CISSP, adapte `parse_title()` dans
 ## Structure du projet
 
 ```
-video-dub/
+video-dub-en-to-fr-yt/
 ├── dub.py                    # doublage EN→FR (tourne dans Docker)
 ├── Dockerfile, docker-compose.yml, requirements.txt
 ├── download_yt_to_mp4.py     # téléchargement YouTube (étape 0, local)
