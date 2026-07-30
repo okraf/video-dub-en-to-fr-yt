@@ -3,10 +3,14 @@
 Pipeline 100% local (pas de cloud, pas de GPU) qui transforme une vidéo `.mp4`
 en anglais en :
 
-1. un **mp3 doublé en français** (voix de synthèse),
-2. une **vidéo YouTube** (`.mp4`) construite à partir de ce mp3, avec un fond
+1. un **texte de relecture** (transcription EN + traduction FR alignées sur
+   les timestamps) — **à corriger toi-même avant de continuer**, c'est
+   l'étape qui fait toute la différence de qualité du doublage,
+2. un **mp3 doublé en français** (voix de synthèse) généré à partir de ce
+   texte validé,
+3. une **vidéo YouTube** (`.mp4`) construite à partir de ce mp3, avec un fond
    animé de barres réactives à la voix,
-3. une **vignette** (thumbnail) assortie.
+4. une **vignette** (thumbnail) assortie.
 
 Testé et validé sur ~11h de vidéos de formation (playlist CISSP). Tourne
 entièrement sur CPU, sans carte graphique.
@@ -18,6 +22,7 @@ entièrement sur CPU, sans carte graphique.
 | Téléchargement (optionnel) | `yt-dlp` | en local |
 | Transcription EN | faster-whisper | **Docker** |
 | Traduction EN→FR | Argos Translate | **Docker** |
+| **Relecture / correction** | **toi** (édition du `.review.txt`) | **manuel, obligatoire** |
 | Voix FR | Piper | **Docker** |
 | Montage audio | pydub / ffmpeg | **Docker** |
 | Vidéo (barres réactives) | ffmpeg + numpy + Pillow | en local |
@@ -45,9 +50,9 @@ python3 download_yt_to_mp4.py "https://www.youtube.com/watch?v=XXXX" -o io
 
 Télécharge en `io/Titre [ID].mp4`. Renomme ensuite le fichier si besoin (le
 nom sert de titre affiché dans la vidéo doublée et la vignette générées
-ensuite — voir l'étape 3).
+ensuite — voir l'étape 5).
 
-### 1. Doublage EN → FR
+### 1. Transcription + traduction (génère le texte à relire)
 
 Depuis le dossier `video-dub-en-to-fr-yt/` :
 
@@ -55,17 +60,40 @@ Depuis le dossier `video-dub-en-to-fr-yt/` :
 docker compose build   # une seule fois — télécharge et "cuit" les modèles dans l'image
 ```
 
-Place ta vidéo dans `io/` (crée-le si besoin), puis lance une première fois :
+Place ta vidéo dans `io/` (crée-le si besoin), puis lance :
 
 ```bash
 docker compose run --rm dub "ma_video.mp4" "ma_video.fr.mp3"
 ```
 
-Cela transcrit l'audio, traduit, et écrit `io/ma_video.fr.review.txt`
+Cela extrait l'audio, transcrit avec Whisper, regroupe les segments en
+phrases complètes, traduit avec Argos, écrit `io/ma_video.fr.review.txt`
 (phrases EN/FR alignées sur les timestamps) — puis **s'arrête sans générer
-l'audio**. Relis ce fichier, corrige les lignes `FR:` si la traduction est
-maladroite ou incohérente (c'est l'étape qui fait toute la différence de
-qualité), puis relance **exactement la même commande** :
+l'audio**.
+
+**Options :** qualité de transcription via `WHISPER_MODEL` (`tiny`/`base`
+= plus rapide, `small` = défaut, `medium` = plus précis mais plus lent) :
+
+```bash
+docker compose run --rm -e WHISPER_MODEL=base dub "ma_video.mp4"
+```
+
+### 2. Relecture manuelle (obligatoire)
+
+Ouvre `io/ma_video.fr.review.txt` et corrige les lignes `FR:` si la
+traduction est maladroite ou incohérente. C'est **l'étape qui fait toute la
+différence de qualité** du doublage final — la traduction automatique brute
+(Argos) produit un français globalement correct mais parfois lourd ou
+contresens sur certains tournures ; sans cette relecture, ces erreurs se
+retrouvent telles quelles dans la voix de synthèse.
+
+Ne touche pas aux lignes `[xxxx] début-fin`, elles servent au calage du
+rythme (voir plus bas).
+
+### 3. Génération de l'audio doublé
+
+Une fois le `.review.txt` corrigé, relance **exactement la même commande**
+qu'à l'étape 1 :
 
 ```bash
 docker compose run --rm dub "ma_video.mp4" "ma_video.fr.mp3"
@@ -75,24 +103,15 @@ Le script détecte que `ma_video.fr.review.txt` existe déjà, saute la
 transcription/traduction, et génère `io/ma_video.fr.mp3` directement à partir
 du texte validé.
 
-**Comment le rythme est géré :** les segments Whisper (souvent de simples
-fragments) sont d'abord regroupés en phrases complètes avant traduction, pour
-que Argos ait assez de contexte. Chaque phrase française est ensuite
-synthétisée par Piper à sa **vitesse naturelle**, sans étirement/compression
-forcé, puis posées les unes à la suite des autres avec une pause naturelle
+**Comment le rythme est géré :** chaque phrase française est synthétisée par
+Piper à sa **vitesse naturelle**, sans étirement/compression forcé, puis les
+phrases sont posées les unes à la suite des autres avec une pause naturelle
 (200–900 ms). Résultat : un rendu de type « podcast », dont la durée totale
 peut légèrement dériver de la vidéo source (l'écart est affiché en fin
 d'exécution). Pour resynchroniser plus finement, ajuste `MIN_GAP_MS` /
 `MAX_GAP_MS` ou `SENTENCE_MAX_S` dans `dub.py`.
 
-**Options :** qualité de transcription via `WHISPER_MODEL` (`tiny`/`base`
-= plus rapide, `small` = défaut, `medium` = plus précis mais plus lent) :
-
-```bash
-docker compose run --rm -e WHISPER_MODEL=base dub "ma_video.mp4"
-```
-
-### 2. Vidéo YouTube (barres réactives)
+### 4. Vidéo YouTube (barres réactives)
 
 Une fois `io/ma_video.fr.mp3` généré, produit la vidéo finale (mêmes
 dimensions/fps que YouTube, fond + barres animées qui réagissent à la voix) :
@@ -135,7 +154,7 @@ de lancer un rendu complet (plusieurs minutes) :
 - **style B (bandes)**, retenu par défaut dans `waveform_render.py` : chaque
   barre réagit à sa propre bande de fréquence, effet égaliseur.
 
-### 3. Vignette YouTube
+### 5. Vignette YouTube
 
 ```bash
 python3 thumbnail.py "io/ma_video.fr.mp3"

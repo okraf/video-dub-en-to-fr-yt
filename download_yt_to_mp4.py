@@ -8,7 +8,6 @@ Dépendances:
 Usage:
   python download_yt_to_mp4.py "https://www.youtube.com/watch?v=XXXX"
   python download_yt_to_mp4.py "https://youtu.be/XXXX" -o "videos"
-  python download_yt_to_mp4.py "https://youtu.be/d5HV1PBcZII" -o "limitless_3"
 """
 
 import argparse
