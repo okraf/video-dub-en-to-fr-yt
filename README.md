@@ -15,6 +15,8 @@ en anglais en :
 Testé et validé sur ~11h de vidéos de formation (playlist CISSP). Tourne
 entièrement sur CPU, sans carte graphique.
 
+🎬 Résultat en conditions réelles : [playlist YouTube complète (8 vidéos)](https://www.youtube.com/playlist?list=PLThKCActjtqY).
+
 ## Aperçu
 
 <p align="center">
