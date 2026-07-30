@@ -92,9 +92,9 @@ def main():
     args = parser.parse_args()
 
     src = Path(args.source)
-    if not src.exists():
-        print(f"Fichier introuvable : {src}")
-        sys.exit(1)
+    # if not src.exists():
+    #     print(f"Fichier introuvable : {src}")
+    #     sys.exit(1)
 
     title, subtitle = parse_title(src)
     out = src.with_name(SUFFIX_RE.sub("", src.name) + ".thumbnail.png")
