@@ -164,11 +164,11 @@ Produit `io/ma_video.thumbnail.png` (1280×720, thème identique à la vidéo :
 fond beige, texte brun/vert olive, police League Spartan Bold incluse dans
 `fonts/`).
 
-Le titre affiché est extrait du **nom de fichier** : le motif `CISSP Domaine
-N - Sujet.fr.mp3` donne titre `CISSP DOMAINE N` + sous-titre `SUJET`. Pour
-tout autre nom de fichier, le titre retombe sur `CISSP` par défaut — si tu
-traites des vidéos hors playlist CISSP, adapte `parse_title()` dans
-`thumbnail.py` à ta propre convention de nommage.
+Le titre/sous-titre affichés sont extraits du **nom de fichier**. Le motif
+`Préfixe N - Sujet.fr.mp3` donne titre `PRÉFIXE N` + sous-titre `SUJET` (ex.
+`Cours Chapitre 3 - Les bases.fr.mp3` → titre `COURS CHAPITRE 3`, sous-titre
+`LES BASES`). Sans numéro, `Préfixe - Sujet` fonctionne aussi. Sans motif
+reconnu, le nom de fichier entier sert de titre, sans sous-titre.
 
 ## Structure du projet
 

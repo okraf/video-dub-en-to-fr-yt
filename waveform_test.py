@@ -4,7 +4,8 @@ Test de rendu "waveform" (vidéo générée à partir d'un mp3 déjà doublé).
 Brique indépendante : ne touche pas à dub.py / Dockerfile / docker-compose.yml.
 Tourne en local (ffmpeg CLI + numpy + Pillow), pas de Docker nécessaire.
 
-Génère 2 clips de test de 20s à partir du début du mp3 du Domaine 1 :
+Génère 2 clips de test de 20s à partir du début du mp3 défini dans SRC
+ci-dessous (à modifier avant de lancer) :
   - test_style_A_global.mp4 : toutes les barres réagissent au même niveau
     sonore global (silhouette en cloche, forme fixe, hauteur qui pulse).
   - test_style_B_bands.mp4  : chaque barre réagit à sa propre bande de
@@ -20,7 +21,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-SRC = Path(__file__).parent / "io" / "CISSP Domaine 1 - Security and Risk Management.fr.mp3"
+SRC = Path(__file__).parent / "io" / "ma_video.fr.mp3"  # <- mp3 à prévisualiser
 OUT_DIR = Path(__file__).parent / "io" / "tests"
 
 DURATION_S = 20

@@ -5,8 +5,7 @@ Style B (bandes de fréquence indépendantes, façon égaliseur), validé sur le
 tests 20s. Brique indépendante de dub.py, réutilise sa logique de rendu.
 
 Usage :
-  python3 waveform_render.py                          # Domaine 1 (défaut)
-  python3 waveform_render.py "io/xxx.fr.mp3"           # un fichier précis
+  python3 waveform_render.py "io/ma_video.fr.mp3"
 
 Pour plusieurs fichiers, lancer plusieurs commandes (au besoin en parallèle,
 chacune dans son propre process).
@@ -19,8 +18,6 @@ import time
 from pathlib import Path
 
 import waveform_test as wt
-
-DEFAULT_SRC = wt.SRC  # Domaine 1
 
 
 def output_path(src: Path) -> Path:
@@ -57,10 +54,10 @@ def render_one(src: Path):
 
 def main():
     parser = argparse.ArgumentParser(description="Génère la vidéo YouTube (barres réactives) à partir d'un mp3 doublé.")
-    parser.add_argument("source", nargs="?", help="chemin du mp3 .fr.mp3 (défaut : Domaine 1)")
+    parser.add_argument("source", help="chemin du mp3 .fr.mp3")
     args = parser.parse_args()
 
-    src = Path(args.source) if args.source else DEFAULT_SRC
+    src = Path(args.source)
     if not src.exists():
         print(f"Fichier introuvable : {src}")
         sys.exit(1)
