@@ -8,8 +8,8 @@ en anglais en :
    animé de barres réactives à la voix,
 3. une **vignette** (thumbnail) assortie.
 
-Testé et validé sur ~11h de vidéos de formation (playlist CISSP). Tourne sur
-un MacBook Pro Apple Silicon, sans carte graphique.
+Testé et validé sur ~11h de vidéos de formation (playlist CISSP). Tourne
+entièrement sur CPU, sans carte graphique.
 
 ## Vue d'ensemble de la stack
 
@@ -30,8 +30,9 @@ Docker.
 
 ## Prérequis
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Apple Silicon) — pour le doublage
-- Python 3 + `ffmpeg`/`ffprobe` installés en local (`brew install ffmpeg`) — pour la vidéo/vignette
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) — pour le doublage
+- Python 3 + `ffmpeg`/`ffprobe` installés en local (via ton gestionnaire de
+  paquets habituel) — pour la vidéo/vignette
 - Dépendances Python locales : `pip install numpy pillow yt-dlp`
 
 ## Pipeline complet
