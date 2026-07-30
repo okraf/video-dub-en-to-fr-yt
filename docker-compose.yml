@@ -1,0 +1,6 @@
+services:
+  dub:
+    build: .
+    working_dir: /io
+    volumes:
+      - ./io:/io          # dépose ta vidéo ici, récupère le mp3 ici
