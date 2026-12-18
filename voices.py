@@ -71,7 +71,11 @@ class HttpVoice:
         self.url = cfg["url"]
         key = ""
         if cfg.get("key_file"):
-            key = Path(os.path.expanduser(cfg["key_file"])).read_text(encoding="utf-8").strip()
+            raw = Path(os.path.expanduser(cfg["key_file"])).read_text(encoding="utf-8")
+            if cfg.get("key_var"):  # fichier .env : lire VAR=valeur
+                vals = dict(l.split("=", 1) for l in raw.splitlines() if "=" in l and not l.startswith("#"))
+                raw = vals[cfg["key_var"]]
+            key = raw.strip().strip('"').strip("'")
         self.headers = {k: v.replace("{key}", key) for k, v in cfg.get("headers", {}).items()}
         self.fields = {k: _form_value(v) for k, v in cfg.get("fields", {}).items()}
         self.text_field = cfg.get("text_field", "text")

@@ -146,7 +146,7 @@ Docker : `pip install pydub numpy` suffit (plus `audioop-lts` en Python
 | Clé | Rôle |
 |---|---|
 | `engine` | `piper` (défaut) ou `http` |
-| `http.url`, `http.headers`, `http.key_file` | adresse, en-têtes (`{key}` remplacé par le contenu de `key_file`) |
+| `http.url`, `http.headers`, `http.key_file`, `http.key_var` | adresse, en-têtes (`{key}` remplacé par le contenu de `key_file`, ou par la variable `key_var` si `key_file` est un fichier `.env`) |
 | `http.fields`, `http.files` | champs du formulaire, fichiers joints (ex. extrait de référence d'une voix clonée) |
 | `http.text_field`, `http.seed_field`, `http.seed` | nom du champ texte, graine fixe (incrémentée si une génération est refaite) |
 | `group_max_blocks`, `group_max_chars` | **2 ou 3 phrases par génération** : phrase par phrase, les modèles neuronaux sonnent robotiques |
