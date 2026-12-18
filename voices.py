@@ -110,7 +110,7 @@ class HttpVoice:
                 break
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 last = e
-                time.sleep(5 * (i + 1))
+                time.sleep(min(60, 5 * (i + 1)))  # serveur occupé : attendre de plus en plus
         else:
             raise RuntimeError(f"API de voix injoignable : {last}")
         raw = out_wav + ".raw"
