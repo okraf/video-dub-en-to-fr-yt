@@ -1,0 +1,31 @@
+{
+  "_doc": "Copier dans local/theme.json (non versionné) et adapter. Chemins relatifs au dossier du fichier. background: {color} ou {image}. Couleurs #RRGGBB ou #RRGGBBAA. Ancres : top-left, top-right, bottom-left, bottom-right, center-left, center. logo/credit/text/wave : null pour ne pas les afficher.",
+  "video": {
+    "size": [1920, 1080],
+    "fps": 24,
+    "background": {"color": "#1B1F2A"},
+    "bars": {"color": "#F2F2F0", "count": 63, "width": 6, "gap": 8, "radius": 2,
+             "min_h": 4, "max_h": 380, "center": [960, 600], "mirror": true,
+             "attack": 0.35, "release": 0.12},
+    "text": {"anchor": "top-left", "align": "left", "x": 160, "y": 128, "max_width": 1100,
+             "title": {"font": "../fonts/LeagueSpartan-Bold.ttf", "size": 56, "color": "#F2F2F0", "line_height": 1.12},
+             "subtitle": {"font": "../fonts/LeagueSpartan-Bold.ttf", "size": 26, "color": "#F2F2F0CC"},
+             "rule": {"color": "#F2B33D", "width": 60, "height": 3, "gap_before": 26, "gap_after": 22}},
+    "logo": {"image": "logo.png", "width": 250, "anchor": "bottom-left", "x": 160, "y": 990},
+    "credit": {"font": "../fonts/LeagueSpartan-Bold.ttf", "size": 18, "color": "#F2F2F0CC",
+               "anchor": "bottom-right", "x": 1760, "y": 984}
+  },
+  "thumbnail": {
+    "size": [1280, 720],
+    "background": {"color": "#1B1F2A"},
+    "wave": {"color": "#F2F2F0", "count": 31, "width": 6, "gap": 8, "radius": 2,
+             "min_h": 6, "max_h": 300, "center": [930, 360], "mirror": true},
+    "text": {"anchor": "center-left", "align": "left", "x": 107, "y": 330, "max_width": 540, "uppercase": false,
+             "title": {"font": "../fonts/LeagueSpartan-Bold.ttf", "size": 62, "color": "#F2F2F0", "line_height": 1.1, "fit": "wrap"},
+             "subtitle": {"font": "../fonts/LeagueSpartan-Bold.ttf", "size": 24, "color": "#F2F2F0CC", "fit": "wrap"},
+             "rule": {"color": "#F2B33D", "width": 52, "height": 3, "gap_before": 26, "gap_after": 22}},
+    "logo": null,
+    "credit": {"font": "../fonts/LeagueSpartan-Bold.ttf", "size": 15, "color": "#F2F2F0CC",
+               "anchor": "bottom-right", "x": 1173, "y": 664}
+  }
+}

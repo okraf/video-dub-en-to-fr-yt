@@ -13,3 +13,7 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Configuration réelle (voix, thème, images) : propre à chaque machine
+local/
+.venv/

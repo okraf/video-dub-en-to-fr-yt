@@ -1,32 +1,29 @@
 #!/usr/bin/env python3
 """
-Génère une vignette YouTube (1280x720) à partir du nom du fichier vidéo,
-aux couleurs du thème Perceval (fond beige, texte brun/vert olive).
+Génère une vignette YouTube (1280x720) pour un mp3 doublé.
 Brique indépendante, ne touche pas au reste du pipeline.
 
-Titre/sous-titre extraits du nom de fichier. Motif reconnu : "Préfixe N -
-Sujet.fr.mp3" (ex. "Cours Chapitre 3 - Les bases.fr.mp3" -> titre "COURS
-CHAPITRE 3", sous-titre "LES BASES"). Sans numéro, "Préfixe - Sujet" est
-aussi reconnu. Sinon, le nom de fichier entier sert de titre.
+Sans thème : fond beige, titre et sous-titre centrés en capitales (League
+Spartan). Avec --theme (voir theme.example.json) : fond image ou couleur,
+polices, filet d'accent, forme d'onde décorative, logo, crédit.
+
+Titre/sous-titre : --title/--subtitle, sinon extraits du nom de fichier.
+Motif reconnu : "Préfixe N - Sujet.fr.mp3" (ex. "Cours Chapitre 3 - Les
+bases.fr.mp3" -> titre "Cours Chapitre 3", sous-titre "Les bases"). Sans
+numéro, "Préfixe - Sujet" est aussi reconnu. Sinon, le nom de fichier
+entier sert de titre.
 
 Usage :
   python3 thumbnail.py "io/ma_video.fr.mp3"
-
-Pour plusieurs fichiers, lancer plusieurs commandes (au besoin en parallèle).
+  python3 thumbnail.py "io/ma_video.fr.mp3" --theme local/theme.json \\
+      --title "Titre" --subtitle "Sous-titre" --credit "Source : ..."
 """
 
 import argparse
 import re
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
-
-W, H = 1280, 720
-BG = (240, 236, 220)             # beige Perceval
-TITLE_COLOR = (77, 69, 43)       # brun olive (logo Perceval)
-SUBTITLE_COLOR = (93, 110, 64)   # vert olive (barres)
-
-FONT_PATH = str(Path(__file__).parent / "fonts" / "LeagueSpartan-Bold.ttf")
+import theme as th
 
 NUMBERED_RE = re.compile(r"^(.+?)\s+(\d+)\s*-\s*(.+?)\.(?:fr\.mp3|fr\.youtube\.mp4|mp4)$")
 TITLED_RE = re.compile(r"^(.+?)\s*-\s*(.+?)\.(?:fr\.mp3|fr\.youtube\.mp4|mp4)$")
@@ -37,63 +34,40 @@ def parse_title(path: Path):
     m = NUMBERED_RE.match(path.name)
     if m:
         prefix, num, subject = m.groups()
-        return f"{prefix.upper()} {num}", subject.upper()
+        return f"{prefix} {num}", subject
     m = TITLED_RE.match(path.name)
     if m:
         title, subject = m.groups()
-        return title.upper(), subject.upper()
-    return SUFFIX_RE.sub("", path.name).upper(), ""
+        return title, subject
+    return SUFFIX_RE.sub("", path.name), ""
 
 
-def fit_font(draw, text, max_width, start_size, min_size=24):
-    size = start_size
-    while size > min_size:
-        font = ImageFont.truetype(FONT_PATH, size)
-        if draw.textbbox((0, 0), text, font=font)[2] <= max_width:
-            return font
-        size -= 2
-    return ImageFont.truetype(FONT_PATH, min_size)
-
-
-def render_thumbnail(title, subtitle, out_path):
-    img = Image.new("RGB", (W, H), BG)
-    draw = ImageDraw.Draw(img)
-    max_w = W - 2 * 100
-
-    title_font = fit_font(draw, title, max_w, 110)
-    t_bbox = draw.textbbox((0, 0), title, font=title_font)
-    t_h = t_bbox[3] - t_bbox[1]
-
-    if subtitle:
-        subtitle_font = fit_font(draw, subtitle, max_w, 56)
-        s_bbox = draw.textbbox((0, 0), subtitle, font=subtitle_font)
-        s_h = s_bbox[3] - s_bbox[1]
-        gap = 30
-    else:
-        s_h = gap = 0
-
-    y = (H - (t_h + gap + s_h)) // 2
-    t_w = t_bbox[2] - t_bbox[0]
-    draw.text(((W - t_w) // 2, y - t_bbox[1]), title, font=title_font, fill=TITLE_COLOR)
-
-    if subtitle:
-        y2 = y + t_h + gap
-        s_w = s_bbox[2] - s_bbox[0]
-        draw.text(((W - s_w) // 2, y2 - s_bbox[1]), subtitle, font=subtitle_font, fill=SUBTITLE_COLOR)
-
-    img.save(out_path)
+def render_thumbnail(t, title, subtitle, credit, out_path):
+    img = th.background(t["background"], t["size"])
+    th.static_wave(img, t["wave"])
+    th.draw_text_block(img, t["text"], title, subtitle)
+    th.paste_logo(img, t["logo"])
+    th.draw_credit(img, t["credit"], credit)
+    img.convert("RGB").save(out_path)
     print(f"✅ {out_path}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Génère une vignette YouTube (thème Perceval) à partir d'un mp3 doublé.")
+    parser = argparse.ArgumentParser(description="Génère une vignette YouTube à partir d'un mp3 doublé.")
     parser.add_argument("source", help="chemin du mp3 .fr.mp3")
+    parser.add_argument("--theme", help="fichier de thème JSON (voir theme.example.json)")
+    parser.add_argument("--title")
+    parser.add_argument("--subtitle")
+    parser.add_argument("--credit")
+    parser.add_argument("--out", help="fichier de sortie (défaut : <nom>.thumbnail.png)")
     args = parser.parse_args()
 
     src = Path(args.source)
     title, subtitle = parse_title(src)
-    out = src.with_name(SUFFIX_RE.sub("", src.name) + ".thumbnail.png")
-    render_thumbnail(title, subtitle, out)
+    title = args.title or title
+    subtitle = args.subtitle if args.subtitle is not None else subtitle
+    out = Path(args.out) if args.out else src.with_name(SUFFIX_RE.sub("", src.name) + ".thumbnail.png")
+    render_thumbnail(th.load(args.theme, "thumbnail"), title, subtitle, args.credit, out)
 
 
 if __name__ == "__main__":

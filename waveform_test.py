@@ -28,8 +28,8 @@ DURATION_S = 20
 FPS = 24
 W, H = 1920, 1080
 
-BG = (240, 236, 220)   # beige Perceval
-BAR = (93, 110, 64)    # vert olive Perceval
+BG = (240, 236, 220)   # beige
+BAR = (93, 110, 64)    # vert olive
 
 N_BARS = 48
 BAR_W = 16             # dézoom -20% (était 20)
@@ -45,6 +45,16 @@ ATTACK, RELEASE = 0.6, 0.15
 def load_pcm(path, duration_s):
     cmd = [
         "ffmpeg", "-y", "-i", str(path), "-t", str(duration_s),
+        "-f", "s16le", "-acodec", "pcm_s16le", "-ar", str(AUDIO_SR), "-ac", "1",
+        "pipe:1",
+    ]
+    raw = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True).stdout
+    return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+
+
+def load_pcm_range(path, start_s, duration_s):
+    cmd = [
+        "ffmpeg", "-y", "-ss", str(start_s), "-i", str(path), "-t", str(duration_s),
         "-f", "s16le", "-acodec", "pcm_s16le", "-ar", str(AUDIO_SR), "-ac", "1",
         "pipe:1",
     ]
@@ -75,7 +85,7 @@ def to_db_norm(env, floor_db=FLOOR_DB, ceil_db=CEIL_DB):
     return np.clip((db - floor_db) / (ceil_db - floor_db), 0, 1)
 
 
-def band_envelopes(audio, win, n_frames, n_bands, sr):
+def band_envelopes(audio, win, n_frames, n_bands, sr, attack=ATTACK, release=RELEASE):
     fft_win = win * 2
     hann = np.hanning(fft_win)
     freqs = np.fft.rfftfreq(fft_win, d=1 / sr)
@@ -97,7 +107,7 @@ def band_envelopes(audio, win, n_frames, n_bands, sr):
     # normalisation min-max par bande (chaque bande a une énergie de base différente)
     smoothed = np.zeros_like(bands)
     for b in range(n_bands):
-        smoothed[:, b] = attack_release(bands[:, b])
+        smoothed[:, b] = attack_release(bands[:, b], attack, release)
     lo = smoothed.min(axis=0, keepdims=True)
     hi = smoothed.max(axis=0, keepdims=True)
     return np.clip((smoothed - lo) / np.maximum(hi - lo, 1e-6), 0, 1)
