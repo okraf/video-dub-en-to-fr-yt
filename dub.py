@@ -272,18 +272,24 @@ def main():
         print(f"[review] {review_path} trouvé -- relecture du texte existant (pas de retranscription).")
         sentences, fr_texts = load_review(review_path)
     else:
-        with tempfile.TemporaryDirectory() as tmp:
-            wav = f"{tmp}/audio.wav"
-            extract_audio(video, wav)
+        # transcription gardée : un plantage de la traduction ne la coûte pas
+        seg_path = Path(re.sub(r"\.review\.txt$", "", review_path) + ".segments.json")
+        if seg_path.exists():
+            print(f"[whisper] {seg_path} trouvé -- transcription reprise.")
+            raw_segments = [tuple(x) for x in json.loads(seg_path.read_text(encoding="utf-8"))]
+        else:
+            with tempfile.TemporaryDirectory() as tmp:
+                wav = f"{tmp}/audio.wav"
+                extract_audio(video, wav)
+                raw_segments = transcribe(wav)
+            seg_path.write_text(json.dumps(raw_segments, ensure_ascii=False), encoding="utf-8")
+        if not raw_segments:
+            print("Aucune parole détectée.")
+            sys.exit(1)
 
-            raw_segments = transcribe(wav)
-            if not raw_segments:
-                print("Aucune parole détectée.")
-                sys.exit(1)
-
-            sentences_full = group_sentences(raw_segments)
-            print(f"[group] {len(sentences_full)} phrases.")
-            fr_texts = translate_texts([t for _, _, t in sentences_full])
+        sentences_full = group_sentences(raw_segments)
+        print(f"[group] {len(sentences_full)} phrases.")
+        fr_texts = translate_texts([t for _, _, t in sentences_full])
 
         write_review(sentences_full, fr_texts, review_path)
         print(f"\n📝 Texte traduit écrit dans : {review_path}")
