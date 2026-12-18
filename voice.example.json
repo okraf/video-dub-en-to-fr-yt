@@ -1,0 +1,31 @@
+{
+  "_doc": "Copier dans local/voice.json (non versionné) et adapter. engine: piper (défaut, sans fichier) ou http.",
+  "engine": "http",
+  "sample_rate": 24000,
+  "group_max_blocks": 3,
+  "group_max_chars": 350,
+  "trim_silence": true,
+  "post_filter": "afftdn=nr=12:nf=-55:tn=1",
+  "final_filter": "loudnorm=I=-16:TP=-1.5:LRA=11",
+  "expected_chars_per_s": [7, 30],
+  "text_rules": {
+    "er_to_e": false,
+    "silent_s": false,
+    "replace": [["\\bhooks?\\b", "houk"]]
+  },
+  "http": {
+    "url": "http://localhost:8000/generate",
+    "key_file": "~/.config/my-tts/key",
+    "headers": {"Authorization": "Bearer {key}"},
+    "text_field": "text",
+    "seed_field": "seed",
+    "seed": 7,
+    "timeout_s": 600,
+    "fields": {"language": "French"},
+    "files": {}
+  },
+  "piper": {
+    "model": "/models/piper/fr_FR-gilles-low.onnx",
+    "sample_rate": 16000
+  }
+}

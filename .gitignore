@@ -1,6 +1,7 @@
 # Fichiers de travail : vidéos/audios source et générés (perso + contenu
 # tiers potentiellement sous droit d'auteur). Jamais versionnés.
 io/
+/io
 
 # Médias éventuels ailleurs dans le repo (ex. anciens tests à la racine)
 *.mp4
@@ -13,3 +14,7 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Configuration réelle (voix, thème, images) : propre à chaque machine
+local/
+.venv/

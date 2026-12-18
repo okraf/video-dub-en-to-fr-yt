@@ -37,7 +37,7 @@ entièrement sur CPU, sans carte graphique.
 | Transcription EN | faster-whisper | **Docker** |
 | Traduction EN→FR | Argos Translate | **Docker** |
 | **Relecture / correction** | **toi** (édition du `.review.txt`) | **manuel, obligatoire** |
-| Voix FR | Piper | **Docker** |
+| Voix FR | Piper, ou toute API HTTP de synthèse | **Docker** (Piper) ou en local |
 | Montage audio | pydub / ffmpeg | **Docker** |
 | Vidéo (barres réactives) | ffmpeg + numpy + Pillow | en local |
 | Vignette | Pillow | en local |
@@ -117,13 +117,51 @@ Le script détecte que `ma_video.fr.review.txt` existe déjà, saute la
 transcription/traduction, et génère `io/ma_video.fr.mp3` directement à partir
 du texte validé.
 
-**Comment le rythme est géré :** chaque phrase française est synthétisée par
-Piper à sa **vitesse naturelle**, sans étirement/compression forcé, puis les
+**Comment le rythme est géré :** chaque phrase française est synthétisée à
+sa **vitesse naturelle**, sans étirement/compression forcé, puis les
 phrases sont posées les unes à la suite des autres avec une pause naturelle
 (200–900 ms). Résultat : un rendu de type « podcast », dont la durée totale
-peut légèrement dériver de la vidéo source (l'écart est affiché en fin
-d'exécution). Pour resynchroniser plus finement, ajuste `MIN_GAP_MS` /
-`MAX_GAP_MS` ou `SENTENCE_MAX_S` dans `dub.py`.
+peut dériver de la vidéo source (l'écart est affiché en fin d'exécution).
+Pour resynchroniser plus finement, ajuste `MIN_GAP_MS` / `MAX_GAP_MS` ou
+`SENTENCE_MAX_S` dans `dub.py`.
+
+#### Choisir la voix (`--voice-config`)
+
+Sans configuration, la voix est **Piper** (`fr_FR-gilles-low`), phrase par
+phrase, dans Docker. Pour une voix plus naturelle, `dub.py` sait appeler
+**n'importe quelle API HTTP de synthèse** (serveur de clonage ou de
+conception de voix, local ou distant) qui reçoit un formulaire et renvoie un
+fichier audio :
+
+```bash
+mkdir -p local && cp voice.example.json local/voice.json   # puis adapter
+python3 dub.py "io/ma_video.mp4" "io/ma_video.fr.mp3"      # lit local/voice.json
+```
+
+`local/` n'est jamais versionné : URL du serveur, fichier de clé, identifiant
+de voix y restent. La phase 2 en API HTTP n'a besoin ni de Whisper ni de
+Docker : `pip install pydub numpy` suffit (plus `audioop-lts` en Python
+3.13 et plus).
+
+| Clé | Rôle |
+|---|---|
+| `engine` | `piper` (défaut) ou `http` |
+| `http.url`, `http.headers`, `http.key_file`, `http.key_var` | adresse, en-têtes (`{key}` remplacé par le contenu de `key_file`, ou par la variable `key_var` si `key_file` est un fichier `.env`) |
+| `http.fields`, `http.files` | champs du formulaire, fichiers joints (ex. extrait de référence d'une voix clonée) |
+| `http.text_field`, `http.seed_field`, `http.seed` | nom du champ texte, graine fixe (incrémentée si une génération est refaite) |
+| `group_max_blocks`, `group_max_chars` | **2 ou 3 phrases par génération** : phrase par phrase, les modèles neuronaux sonnent robotiques |
+| `post_filter`, `final_filter` | filtre ffmpeg par groupe (ex. débruitage `afftdn`) et sur le fichier final (ex. `loudnorm`) |
+| `expected_chars_per_s` | débit plausible : hors de cette plage (mots sautés, bégaiement), le groupe est refait avec la graine suivante |
+| `text_rules` | réécritures du texte dit (`fr_text.py`) : verbes en -er, s final muet, graphies phonétiques (`replace`) |
+
+Chaque groupe généré est gardé dans `io/ma_video.fr.chunks/` : une génération
+coupée reprend là où elle s'était arrêtée. Pour écouter un extrait avant de
+tout générer, ou découper une longue vidéo en parties :
+
+```bash
+python3 dub.py "io/ma_video.mp4" "io/ma_video.extrait.fr.mp3" \
+    --review "io/ma_video.fr.review.txt" --blocks 0-40
+```
 
 ### 4. Vidéo YouTube (barres réactives)
 
@@ -148,8 +186,9 @@ puis dessinée comme une rangée de barres arrondies centrées à l'écran. Les
 frames sont générées avec Pillow et streamées directement à ffmpeg (pas de
 PNG intermédiaires sur disque), qui encode et remuxe avec l'audio d'origine.
 
-**Personnalisation** (constantes en haut de `waveform_test.py`, dont
-`waveform_render.py` réutilise la logique) :
+**Personnalisation : le thème** (`--theme`, voir plus bas) règle le fond,
+les barres, le titre, le logo et le crédit. Sans thème, le rendu historique
+(constantes en haut de `waveform_test.py`) :
 
 | Constante | Rôle | Valeur actuelle |
 |---|---|---|
@@ -168,6 +207,10 @@ de lancer un rendu complet (plusieurs minutes) :
 - **style B (bandes)**, retenu par défaut dans `waveform_render.py` : chaque
   barre réagit à sa propre bande de fréquence, effet égaliseur.
 
+**Aperçu avant un rendu complet** : `--start 60 --duration 20 --out
+io/apercu.mp4` rend 20 s seulement. Titre et crédit : `--title`,
+`--subtitle`, `--credit`.
+
 ### 5. Vignette YouTube
 
 ```bash
@@ -178,23 +221,45 @@ Produit `io/ma_video.thumbnail.png` (1280×720, thème identique à la vidéo :
 fond beige, texte brun/vert olive, police League Spartan Bold incluse dans
 `fonts/`).
 
-Le titre/sous-titre affichés sont extraits du **nom de fichier**. Le motif
+Avec un thème : `python3 thumbnail.py "io/ma_video.fr.mp3" --theme
+local/theme.json --title "Titre" --subtitle "Sous-titre" --credit
+"Source : ..."`. Sans `--title`, le titre/sous-titre affichés sont extraits
+du **nom de fichier**. Le motif
 `Préfixe N - Sujet.fr.mp3` donne titre `PRÉFIXE N` + sous-titre `SUJET` (ex.
 `Cours Chapitre 3 - Les bases.fr.mp3` → titre `COURS CHAPITRE 3`, sous-titre
 `LES BASES`). Sans numéro, `Préfixe - Sujet` fonctionne aussi. Sans motif
 reconnu, le nom de fichier entier sert de titre, sans sous-titre.
+
+### Thème (vidéo et vignette)
+
+```bash
+cp theme.example.json local/theme.json   # puis adapter
+```
+
+Un seul fichier JSON avec une partie `video` et une partie `thumbnail` :
+fond (`{"color": ...}` ou `{"image": ...}`), barres (nombre, largeur,
+écart, angles, hauteurs, centre, symétrie, attaque/relâchement), bloc de
+texte (titre, filet d'accent, sous-titre : police, graisse, taille, couleur,
+ancre), logo (image, largeur, ancre), crédit, forme d'onde décorative de la
+vignette. Couleurs `#RRGGBB` ou `#RRGGBBAA`. Les chemins relatifs se lisent
+depuis le dossier du thème, donc images, polices et logo d'une marque
+restent dans `local/`.
 
 ## Structure du projet
 
 ```
 video-dub-en-to-fr-yt/
 ├── dub.py                    # doublage EN→FR (tourne dans Docker)
+├── voices.py, fr_text.py     # moteurs de voix (Piper, API HTTP), texte dit
+├── theme.py                  # habillage vidéo et vignette
+├── voice.example.json, theme.example.json   # à copier dans local/
 ├── Dockerfile, docker-compose.yml, requirements.txt
 ├── download_yt_to_mp4.py     # téléchargement YouTube (étape 0, local)
 ├── waveform_test.py          # logique de rendu vidéo + aperçu 2 styles (local)
 ├── waveform_render.py        # rendu vidéo complet, CLI (local)
 ├── thumbnail.py               # génération de vignette (local)
 ├── fonts/                    # police League Spartan Bold (OFL), pour thumbnail.py
+├── local/                    # ta config réelle : voix, thème, images (non versionné)
 └── io/                       # tes fichiers (non versionné, voir .gitignore)
 ```
 

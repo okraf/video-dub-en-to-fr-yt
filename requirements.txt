@@ -2,3 +2,5 @@ faster-whisper
 argostranslate
 piper-tts
 pydub
+# torch 2.6+ refuse de charger le modèle de découpage en phrases d'Argos (Stanza)
+torch<2.6

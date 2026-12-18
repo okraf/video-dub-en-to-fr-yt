@@ -36,5 +36,18 @@ directement dans le code.
 - **Police** : League Spartan Bold, committée dans `fonts/` (licence OFL)
   plutôt que référencée via un chemin système, pour que le rendu soit
   reproductible sur n'importe quelle machine.
+- **Moteur de voix** (`voices.py`) : Piper reste le défaut (aucune config).
+  Le moteur `http` envoie **2 ou 3 phrases par requête** (`group_blocks` dans
+  `dub.py`) : phrase par phrase, une voix neuronale a la même intonation à
+  chaque phrase et sonne robotique. Graine fixe, groupe refait avec la graine
+  suivante si le débit sort de `expected_chars_per_s`, cache par groupe dans
+  `<sortie>.chunks/` (clé = texte dit + réglages).
+- **Thème** (`theme.py`) : le défaut reproduit le rendu historique ; un
+  thème JSON ne surcharge que les clés présentes. Le fond, le texte et le
+  logo de la vidéo sont dessinés une fois ; par image, seule la bande des
+  barres est redessinée en numpy (bords anti-crénelés au sous-pixel).
+- **Configuration statique** : `*.example.json` versionnés, copies réelles
+  dans `local/` (ignoré par git). Rien de propre à une marque ou à un
+  serveur dans le dépôt.
 - **`io/` jamais versionné** : contient des fichiers volumineux et
   potentiellement du contenu tiers sous droit d'auteur. Voir `.gitignore`.
