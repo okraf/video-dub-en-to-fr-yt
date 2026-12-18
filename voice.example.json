@@ -11,7 +11,7 @@
   "text_rules": {
     "er_to_e": false,
     "silent_s": false,
-    "replace": [["\\bHarry\\b", "Harry"]]
+    "replace": [["\\bhooks?\\b", "houk"]]
   },
   "http": {
     "url": "http://localhost:8000/generate",
